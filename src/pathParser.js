@@ -32,7 +32,7 @@ import pathToRegexp from 'path-to-regexp';
  */
 const compilePathToRegex = (path) => {
   const keys = [];
-  const re = pathToRegexp(path, keys);
+  const re = pathToRegexp(path, keys, { whitelist: './' });
   // Returns the regex path to match a uri path to an actual url
   // and the keys that can be used to pull values from the url.
   return { re, keys };
