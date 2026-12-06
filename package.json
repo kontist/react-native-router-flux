@@ -22,12 +22,12 @@
     "test": "jest"
   },
   "dependencies": {
-    "@babel/runtime": "^7.6.0",
+    "@babel/runtime": "^7.26.10",
     "add": "^2.0.6",
     "deprecated-react-native-prop-types": "^5.0.0",
-    "lodash": "^4.17.15",
+    "lodash": "^4.18.1",
     "opencollective": "^1.0.3",
-    "path-to-regexp": "^2.4.0",
+    "path-to-regexp": "^3.3.0",
     "prop-types": "^15.6.2",
     "react-navigation": "^4.x",
     "react-navigation-drawer": "^2.2.1",

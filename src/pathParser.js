@@ -1,5 +1,55 @@
 import pathToRegexp from 'path-to-regexp';
 
+const regexpOptions = { whitelist: './' };
+const segmentPattern = '[^\\/]+?';
+const afterHyphenPattern = '-|(?:(?!-)[^\\/])+?';
+
+const adaptHyphenSeparatedParams = (tokens) => {
+  tokens.forEach((first, index) => {
+    const separator = tokens[index + 1];
+    const second = tokens[index + 2];
+    const next = tokens[index + 3];
+    const segmentEnds = next === undefined || (typeof next === 'string' ? next.startsWith('/') : next.prefix === '/');
+    if (
+      first.prefix !== '/'
+      || first.optional
+      || first.repeat
+      || first.pattern !== segmentPattern
+      || separator !== '-'
+      || !second
+      || second.prefix !== ''
+      || second.optional
+      || second.repeat
+      || second.pattern !== afterHyphenPattern
+      || !segmentEnds
+    ) {
+      return;
+    }
+
+    // Take the first hyphen after a nonempty value without letting both captures consume the separator.
+    first.pattern = '[^/][^/-]*';
+    second.pattern = segmentPattern;
+  });
+};
+
+const preserveOptionalParamPrefixes = (tokens) => {
+  for (let index = tokens.length - 2; index >= 0; index -= 1) {
+    const token = tokens[index];
+    const suffix = tokens[index + 1];
+    if (token.optional && token.prefix && typeof suffix === 'string' && !suffix.startsWith(token.prefix)) {
+      tokens.splice(index, 1, token.prefix, { ...token, prefix: '' });
+    }
+  }
+};
+
+const allowSlashesInTerminalDotParam = (path, tokens) => {
+  const last = tokens[tokens.length - 1];
+  if (last && last.prefix === '.' && !last.repeat && tokens.slice(0, -1).every(token => typeof token === 'string')) {
+    // Using a dot delimiter changes only the generated pattern, not explicit captures.
+    last.pattern = pathToRegexp.parse(path, { ...regexpOptions, delimiter: '.' }).pop().pattern;
+  }
+};
+
 /**
  *
  * This set of functions are used to match a url with a uri path.
@@ -32,7 +82,14 @@ import pathToRegexp from 'path-to-regexp';
  */
 const compilePathToRegex = (path) => {
   const keys = [];
-  const re = pathToRegexp(path, keys);
+  if (typeof path !== 'string') {
+    return { re: pathToRegexp(path, keys, regexpOptions), keys };
+  }
+  const tokens = pathToRegexp.parse(path, regexpOptions);
+  adaptHyphenSeparatedParams(tokens);
+  preserveOptionalParamPrefixes(tokens);
+  allowSlashesInTerminalDotParam(path, tokens);
+  const re = pathToRegexp.tokensToRegExp(tokens, keys, regexpOptions);
   // Returns the regex path to match a uri path to an actual url
   // and the keys that can be used to pull values from the url.
   return { re, keys };
