@@ -17,3 +17,15 @@ test('preserves a literal hyphen before an optional param', () => {
     params: { id: undefined },
   });
 });
+
+test('splits two params at the first hyphen after a nonempty value', () => {
+  const path = '/posts/:id-:slug';
+  expect(pathParser('/posts/42-summer-sale', [path])).toEqual({
+    path,
+    params: { id: '42', slug: 'summer-sale' },
+  });
+  expect(pathParser('/posts/--sale', [path])).toEqual({
+    path,
+    params: { id: '-', slug: 'sale' },
+  });
+});
