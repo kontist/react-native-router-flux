@@ -1,8 +1,9 @@
 language: node_js
 node_js:
-  - "6"
+  - "24"
 os:
-  - osx
+  - linux
+dist: jammy
 cache:
   - yarn
   - directories:
