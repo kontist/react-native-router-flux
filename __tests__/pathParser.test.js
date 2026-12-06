@@ -42,3 +42,9 @@ test('allows slashes but not dots in a standalone terminal dot-prefixed param', 
   expect(pathParser('/download.images/logo', [path])).toEqual({ path, params: { key: 'images/logo' } });
   expect(pathParser('/download.images/logo.png', [path])).toBeUndefined();
 });
+
+test('preserves an explicit pattern equal to the default dot-prefixed pattern', () => {
+  const path = String.raw`/download.:key([^\./]+?)`;
+  expect(pathParser('/download.images', [path])).toEqual({ path, params: { key: 'images' } });
+  expect(pathParser('/download.images/logo', [path])).toBeUndefined();
+});

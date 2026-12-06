@@ -42,11 +42,11 @@ const preserveOptionalParamPrefixes = (tokens) => {
   }
 };
 
-const allowSlashesInTerminalDotParam = (tokens) => {
+const allowSlashesInTerminalDotParam = (path, tokens) => {
   const last = tokens[tokens.length - 1];
-  if (last && last.prefix === '.' && !last.repeat && last.pattern === '[^\\.\\/]+?' && tokens.slice(0, -1).every(token => typeof token === 'string')) {
-    // A single variable capture can span slashes without competing with another parameter.
-    last.pattern = '[^.]+?';
+  if (last && last.prefix === '.' && !last.repeat && tokens.slice(0, -1).every(token => typeof token === 'string')) {
+    // Using a dot delimiter changes only the generated pattern, not explicit captures.
+    last.pattern = pathToRegexp.parse(path, { ...regexpOptions, delimiter: '.' }).pop().pattern;
   }
 };
 
@@ -88,7 +88,7 @@ const compilePathToRegex = (path) => {
   const tokens = pathToRegexp.parse(path, regexpOptions);
   adaptHyphenSeparatedParams(tokens);
   preserveOptionalParamPrefixes(tokens);
-  allowSlashesInTerminalDotParam(tokens);
+  allowSlashesInTerminalDotParam(path, tokens);
   const re = pathToRegexp.tokensToRegExp(tokens, keys, regexpOptions);
   // Returns the regex path to match a uri path to an actual url
   // and the keys that can be used to pull values from the url.
