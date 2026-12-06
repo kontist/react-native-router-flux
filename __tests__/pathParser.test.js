@@ -29,3 +29,10 @@ test('splits two params at the first hyphen after a nonempty value', () => {
     params: { id: '-', slug: 'sale' },
   });
 });
+
+test('preserves the slash before an optional param followed by a literal suffix', () => {
+  const path = '/reports/:year?.json';
+  expect(pathParser('/reports/.json', [path])).toEqual({ path, params: { year: undefined } });
+  expect(pathParser('/reports/2025.json', [path])).toEqual({ path, params: { year: '2025' } });
+  expect(pathParser('/reports.json', [path])).toBeUndefined();
+});

@@ -32,6 +32,16 @@ const adaptHyphenSeparatedParams = (tokens) => {
   });
 };
 
+const preserveOptionalParamPrefixes = (tokens) => {
+  for (let index = tokens.length - 2; index >= 0; index -= 1) {
+    const token = tokens[index];
+    const suffix = tokens[index + 1];
+    if (token.optional && token.prefix && typeof suffix === 'string' && !suffix.startsWith(token.prefix)) {
+      tokens.splice(index, 1, token.prefix, { ...token, prefix: '' });
+    }
+  }
+};
+
 /**
  *
  * This set of functions are used to match a url with a uri path.
@@ -69,6 +79,7 @@ const compilePathToRegex = (path) => {
   }
   const tokens = pathToRegexp.parse(path, regexpOptions);
   adaptHyphenSeparatedParams(tokens);
+  preserveOptionalParamPrefixes(tokens);
   const re = pathToRegexp.tokensToRegExp(tokens, keys, regexpOptions);
   // Returns the regex path to match a uri path to an actual url
   // and the keys that can be used to pull values from the url.
