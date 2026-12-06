@@ -3,9 +3,9 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "start": "node node_modules/react-native/local-cli/cli.js start",
-    "ios": "react-native run-ios",
-    "android": "react-native run-android",
+    "start": "NODE_OPTIONS=--openssl-legacy-provider node node_modules/react-native/local-cli/cli.js start",
+    "ios": "NODE_OPTIONS=--openssl-legacy-provider react-native run-ios",
+    "android": "NODE_OPTIONS=--openssl-legacy-provider react-native run-android",
     "dev:ios": "yarn dev && yarn ios",
     "dev:android": "yarn dev && yarn android",
     "dev": "cp ../../src/* node_modules/react-native-router-flux/src/",

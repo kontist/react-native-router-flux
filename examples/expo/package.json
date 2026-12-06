@@ -3,10 +3,10 @@
   "main": "node_modules/expo/AppEntry.js",
   "private": true,
   "scripts": {
-    "start": "expo start",
+    "start": "NODE_OPTIONS=--openssl-legacy-provider expo start",
     "dev:start": "yarn dev && yarn start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "NODE_OPTIONS=--openssl-legacy-provider expo start --android",
+    "ios": "NODE_OPTIONS=--openssl-legacy-provider expo start --ios",
     "dev:ios": "yarn dev && yarn ios",
     "dev:android": "yarn dev && yarn android",
     "dev": "cp ../../src/* node_modules/react-native-router-flux/src/",
