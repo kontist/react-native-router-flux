@@ -36,3 +36,9 @@ test('preserves the slash before an optional param followed by a literal suffix'
   expect(pathParser('/reports/2025.json', [path])).toEqual({ path, params: { year: '2025' } });
   expect(pathParser('/reports.json', [path])).toBeUndefined();
 });
+
+test('allows slashes but not dots in a standalone terminal dot-prefixed param', () => {
+  const path = '/download.:key';
+  expect(pathParser('/download.images/logo', [path])).toEqual({ path, params: { key: 'images/logo' } });
+  expect(pathParser('/download.images/logo.png', [path])).toBeUndefined();
+});

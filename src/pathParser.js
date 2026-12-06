@@ -42,6 +42,14 @@ const preserveOptionalParamPrefixes = (tokens) => {
   }
 };
 
+const allowSlashesInTerminalDotParam = (tokens) => {
+  const last = tokens[tokens.length - 1];
+  if (last && last.prefix === '.' && !last.repeat && last.pattern === '[^\\.\\/]+?' && tokens.slice(0, -1).every(token => typeof token === 'string')) {
+    // A single variable capture can span slashes without competing with another parameter.
+    last.pattern = '[^.]+?';
+  }
+};
+
 /**
  *
  * This set of functions are used to match a url with a uri path.
@@ -80,6 +88,7 @@ const compilePathToRegex = (path) => {
   const tokens = pathToRegexp.parse(path, regexpOptions);
   adaptHyphenSeparatedParams(tokens);
   preserveOptionalParamPrefixes(tokens);
+  allowSlashesInTerminalDotParam(tokens);
   const re = pathToRegexp.tokensToRegExp(tokens, keys, regexpOptions);
   // Returns the regex path to match a uri path to an actual url
   // and the keys that can be used to pull values from the url.
